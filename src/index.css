@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  /* Exact Editorial Aesthetic corporate brand colors */
+  --color-maroon: #800000;
+  --color-maroon-50: #faf6f6;
+  --color-maroon-100: #f5e1e1;
+  --color-maroon-200: #ebb6b6;
+  --color-maroon-300: #dc8484;
+  --color-maroon-400: #c14d4d;
+  --color-maroon-500: #800000;
+  --color-maroon-600: #700000;
+  --color-maroon-700: #600000;
+  --color-maroon-800: #500000;
+  --color-maroon-900: #3d0000;
+  --color-maroon-950: #210000;
+  
+  --color-gold: #D4AF37;
+  --color-gold-50: #fdfcf9;
+  --color-gold-100: #f7f4e4;
+  --color-gold-200: #ece5bf;
+  --color-gold-300: #ded190;
+  --color-gold-400: #ceb85e;
+  --color-gold-500: #D4AF37;
+  --color-gold-600: #b89329;
+  --color-gold-700: #93711d;
+  --color-gold-800: #735417;
+  --color-gold-900: #553d12;
+  --color-gold-950: #322108;
+}
+
+/* Custom scrollbar and ambient styles */
+html {
+  scroll-behavior: smooth;
+  background-color: #fdfcfb; /* Beautiful warm creamy off-white */
+}
+
+body {
+  font-family: var(--font-sans);
+  color: #1a1a1a;
+  background-color: #fdfcfb;
+}
+
+/* Custom scrollbar for webkit to fit editorial vibe */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #fdfcfb;
+}
+::-webkit-scrollbar-thumb {
+  background: #800000;
+  border-radius: 0px; /* Sharp editorial look */
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #600000;
+}
+
