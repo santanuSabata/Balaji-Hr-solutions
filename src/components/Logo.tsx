@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSettings } from '../context/SettingsContext';
 
 interface LogoProps {
   className?: string;
@@ -7,13 +8,30 @@ interface LogoProps {
 }
 
 export default function Logo({ className = '', iconOnly = false, light = false }: LogoProps) {
+  const { settings } = useSettings();
+
+  const nameParts = settings.websiteName ? settings.websiteName.split(' ') : ['BALAJI', 'HR', 'SOLUTIONS'];
+  const firstWord = nameParts[0] || 'BALAJI';
+  const restOfName = nameParts.slice(1).join(' ') || 'HR SOLUTIONS';
+
   return (
     <div className={`flex items-center gap-3.5 select-none ${className}`} id="brand-logo-container">
-      {/* Exquisite Stylized Lord Hanuman Medallion (Vector SVG Illustration matching user image) */}
-      <div 
-        className="relative shrink-0 transition-all duration-500 hover:scale-[1.05]"
-        id="logo-vector-medallion"
-      >
+      {settings.websiteLogo ? (
+        <div className="relative shrink-0 transition-all duration-500 hover:scale-[1.05]" id="logo-image-container">
+          <img 
+            src={settings.websiteLogo} 
+            alt={settings.websiteName} 
+            className="w-12 h-12 object-contain rounded-none border border-gray-100 bg-white p-0.5" 
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = 'none';
+            }}
+          />
+        </div>
+      ) : (
+        <div 
+          className="relative shrink-0 transition-all duration-500 hover:scale-[1.05]"
+          id="logo-vector-medallion"
+        >
         <svg 
           width="48" 
           height="48" 
@@ -174,7 +192,8 @@ export default function Logo({ className = '', iconOnly = false, light = false }
           <path d="M 20,74 L 80,74" stroke="url(#goldGradient)" strokeWidth="1.2" />
           <path d="M 32,77 L 68,77" stroke="url(#goldGradient)" strokeWidth="0.75" opacity="0.7" />
         </svg>
-      </div>
+        </div>
+      )}
 
       {!iconOnly && (
         <div className="flex flex-col leading-none gap-0.5" id="brand-logo-text">
@@ -183,12 +202,12 @@ export default function Logo({ className = '', iconOnly = false, light = false }
               light ? 'text-[#fdfcfb]' : 'text-[#800000]'
             }`}
           >
-            BALAJI
+            {firstWord}
           </span>
           <span
             className="font-sans text-[9px] uppercase tracking-[0.22em] font-extrabold text-[#D4AF37]"
           >
-            HR SOLUTIONS
+            {restOfName}
           </span>
         </div>
       )}

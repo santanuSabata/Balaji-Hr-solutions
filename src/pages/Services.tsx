@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Briefcase,
@@ -24,6 +24,7 @@ import {
 import { servicesData } from '../data/hrData';
 import { Page, ServiceItem } from '../types';
 import Helmet from '../components/Helmet';
+import { apiService } from '../services/api';
 
 interface ServicesProps {
   setCurrentPage: (page: Page) => void;
@@ -36,6 +37,19 @@ export default function Services({ setCurrentPage, setSelectedRequirement }: Ser
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>('all');
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(null);
+  const [liveServices, setLiveServices] = useState<any[]>(servicesData);
+
+  useEffect(() => {
+    // Sync with Live Services from Express DB
+    apiService.services.fetchAll().then(data => {
+      if (data && data.length > 0) {
+        const activeOnly = data.filter((s: any) => s.status === 'active' || s.status === undefined);
+        if (activeOnly.length > 0) {
+          setLiveServices(activeOnly);
+        }
+      }
+    }).catch(() => {});
+  }, []);
 
   const faqItems = [
     {
@@ -61,7 +75,7 @@ export default function Services({ setCurrentPage, setSelectedRequirement }: Ser
   ];
 
   // Filter services dynamically
-  const filteredServices = servicesData.filter(
+  const filteredServices = liveServices.filter(
     (service) => activeFilter === 'all' || service.category === activeFilter
   );
 

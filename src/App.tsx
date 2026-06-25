@@ -9,9 +9,13 @@ import About from './pages/About';
 import Services from './pages/Services';
 import Gallery from './pages/Gallery';
 import Contact from './pages/Contact';
+import AdminLogin from './pages/AdminLogin';
+import AdminDashboard from './pages/AdminDashboard';
 import { Page } from './types';
+import { useSettings } from './context/SettingsContext';
 
 export default function App() {
+  const { settings } = useSettings();
   const [currentPage, setCurrentPage] = useState<Page>('home');
   const [selectedRequirement, setSelectedRequirement] = useState<string>('');
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -62,7 +66,7 @@ export default function App() {
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.replace('#', '') as Page;
-      const validPages: Page[] = ['home', 'about', 'services', 'gallery', 'contact'];
+      const validPages: Page[] = ['home', 'about', 'services', 'gallery', 'contact', 'admin', 'admin-login'];
       if (validPages.includes(hash)) {
         setCurrentPage(hash);
       } else {
@@ -105,6 +109,10 @@ export default function App() {
             setSelectedRequirement={setSelectedRequirement}
           />
         );
+      case 'admin-login':
+        return <AdminLogin setCurrentPage={handlePageChange} />;
+      case 'admin':
+        return <AdminDashboard setCurrentPage={handlePageChange} />;
       default:
         return <Home setCurrentPage={handlePageChange} />;
     }
@@ -159,7 +167,7 @@ export default function App() {
 
       {/* Floating Call Action Trigger (Positioned perfectly above WhatsApp) */}
       <motion.a
-        href="tel:+919439158281"
+        href={`tel:${settings.primaryMobile}`}
         className="fixed bottom-[88px] right-6 z-50 flex items-center gap-2 group cursor-pointer"
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -188,7 +196,7 @@ export default function App() {
 
       {/* Floating WhatsApp Action Trigger */}
       <motion.a
-        href="https://api.whatsapp.com/send?phone=919439158281&text=Hello%20Balaji%20HR%20Solutions%2C%20I%20would%20like%20to%20inquire%20about%20your%20services."
+        href={`https://api.whatsapp.com/send?phone=${settings.whatsAppNumber || settings.primaryMobile}&text=Hello%20${encodeURIComponent(settings.websiteName || 'Balaji HR Solutions')}%2C%20I%20would%20like%20to%20inquire%20about%20your%20services.`}
         target="_blank"
         rel="noopener noreferrer"
         className="fixed bottom-6 right-6 z-50 flex items-center gap-2 group cursor-pointer"

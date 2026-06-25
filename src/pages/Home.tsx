@@ -22,12 +22,49 @@ import {
 import { Page } from '../types';
 import { servicesData, processSteps, statItems, whyChooseUsFeatures, testimonials } from '../data/hrData';
 import Helmet from '../components/Helmet';
+import { apiService } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 
 interface HomeProps {
   setCurrentPage: (page: Page) => void;
 }
 
 export default function Home({ setCurrentPage }: HomeProps) {
+  const { settings } = useSettings();
+  const [cmsHome, setCmsHome] = useState({
+    heroTitle: "Building Successful Careers & Stronger Businesses.",
+    heroSubtitle: "Balaji HR Solutions connects global enterprises with high-caliber talent through professional recruitment and luxury-tier HR consulting.",
+    heroCtaText: "Explore Services",
+    section1Title: "Uncompromising Standards in Human Talent",
+    section1Desc: "From high-confidential headhunting to robust statutory compliance, our consultants deploy elite personnel frameworks built to grow your business capacity."
+  });
+  const [liveTestimonials, setLiveTestimonials] = useState<any[]>(testimonials);
+
+  useEffect(() => {
+    // Sync with Live CMS data from Express server
+    apiService.cms.fetchCmsData().then(data => {
+      if (data && data.home) {
+        setCmsHome({
+          heroTitle: data.home.heroTitle || cmsHome.heroTitle,
+          heroSubtitle: data.home.heroSubtitle || cmsHome.heroSubtitle,
+          heroCtaText: data.home.heroCtaText || cmsHome.heroCtaText,
+          section1Title: data.home.section1Title || cmsHome.section1Title,
+          section1Desc: data.home.section1Desc || cmsHome.section1Desc,
+        });
+      }
+    }).catch(() => {});
+
+    // Sync with Live Testimonials from Express server
+    apiService.testimonials.fetchAll().then(data => {
+      if (data && data.length > 0) {
+        const activeOnly = data.filter((t: any) => t.status === 'active' || t.status === undefined);
+        if (activeOnly.length > 0) {
+          setLiveTestimonials(activeOnly);
+        }
+      }
+    }).catch(() => {});
+  }, []);
+
   // 1. Text Scroll-Fade Animation Hook (fades out text when scroll is ~30% of hero height)
   const [scrollOpacity, setScrollOpacity] = useState(1);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
@@ -82,11 +119,11 @@ export default function Home({ setCurrentPage }: HomeProps) {
 
   // 3. Testimonial Slider Controls
   const nextTestimonial = () => {
-    setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
+    setActiveTestimonial((prev) => (prev + 1) % liveTestimonials.length);
   };
 
   const prevTestimonial = () => {
-    setActiveTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length);
+    setActiveTestimonial((prev) => (prev - 1 + liveTestimonials.length) % liveTestimonials.length);
   };
 
   // 4. Map icon name to Lucide Icon
@@ -147,11 +184,11 @@ export default function Home({ setCurrentPage }: HomeProps) {
               </div>
 
               <h1 className="font-serif text-5xl sm:text-6xl lg:text-[72px] leading-[1.05] text-[#800000] mb-8 tracking-tight font-medium" id="hero-main-title">
-                Building <span className="italic font-normal text-[#D4AF37]">Successful</span> <br/>Careers & Stronger Businesses.
+                {cmsHome.heroTitle}
               </h1>
 
               <p className="text-[#4a4a4a] text-base sm:text-lg max-w-md leading-relaxed mb-10 border-l-2 border-[#D4AF37] pl-6" id="hero-subtitle">
-                Balaji HR Solutions connects global enterprises with high-caliber talent through professional recruitment and luxury-tier HR consulting.
+                {cmsHome.heroSubtitle}
               </p>
 
               {/* Hero Action Buttons - Sharp Corners & Gold Transitions */}
@@ -161,7 +198,7 @@ export default function Home({ setCurrentPage }: HomeProps) {
                   className="px-10 py-4 bg-[#800000] text-white hover:bg-[#600000] transition-colors rounded-none flex items-center gap-3 uppercase tracking-widest text-xs font-bold shadow-md cursor-pointer group"
                 >
                   <span className="relative z-10 flex items-center gap-2">
-                    Explore Services
+                    {cmsHome.heroCtaText}
                     <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </span>
                 </button>
@@ -396,13 +433,13 @@ export default function Home({ setCurrentPage }: HomeProps) {
                   Our Corporate Creed
                 </span>
                 <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#800000] leading-tight">
-                  Uncompromising Standards in Human Talent
+                  {cmsHome.section1Title}
                 </h2>
                 <div className="h-[1px] w-16 bg-[#800000] mt-2" />
               </div>
 
               <p className="font-sans text-gray-600 text-sm leading-relaxed mb-4">
-                We believe that premium businesses require more than mere headcounts. True capacity expansion comes from aligning core cognitive drivers, structural integrity, and shared goals. Here is why retained partners choose Balaji HR Solutions:
+                {cmsHome.section1Desc}
               </p>
 
               {/* Features list */}
@@ -571,30 +608,30 @@ export default function Home({ setCurrentPage }: HomeProps) {
                 {/* User avatar */}
                 <img
                   className="w-16 h-16 rounded-none object-cover border border-[#D4AF37] p-0.5 mb-4"
-                  src={testimonials[activeTestimonial].imageUrl}
-                  alt={testimonials[activeTestimonial].name}
+                  src={(liveTestimonials[activeTestimonial] || liveTestimonials[0] || testimonials[0]).imageUrl}
+                  alt={(liveTestimonials[activeTestimonial] || liveTestimonials[0] || testimonials[0]).name}
                   referrerPolicy="no-referrer"
                 />
 
                 {/* Rating stars */}
                 <div className="flex items-center gap-1 text-[#D4AF37] mb-4">
-                  {[...Array(testimonials[activeTestimonial].rating)].map((_, i) => (
+                  {[...Array((liveTestimonials[activeTestimonial] || liveTestimonials[0] || testimonials[0]).rating || 5)].map((_, i) => (
                     <Star key={i} className="w-3.5 h-3.5 fill-current" />
                   ))}
                 </div>
 
                 {/* Feedback quote */}
                 <blockquote className="font-sans italic text-[#4a4a4a] text-sm sm:text-base leading-relaxed mb-6 max-w-2xl">
-                  "{testimonials[activeTestimonial].feedback}"
+                  "{(liveTestimonials[activeTestimonial] || liveTestimonials[0] || testimonials[0]).feedback}"
                 </blockquote>
 
                 {/* Profile credentials */}
                 <cite className="not-italic">
                   <h4 className="text-sm font-serif font-bold text-[#800000]">
-                    {testimonials[activeTestimonial].name}
+                    {(liveTestimonials[activeTestimonial] || liveTestimonials[0] || testimonials[0]).name}
                   </h4>
                   <p className="text-xs font-mono font-bold text-[#D4AF37] uppercase mt-1 tracking-widest">
-                    {testimonials[activeTestimonial].role} &bull; {testimonials[activeTestimonial].company}
+                    {(liveTestimonials[activeTestimonial] || liveTestimonials[0] || testimonials[0]).role} &bull; {(liveTestimonials[activeTestimonial] || liveTestimonials[0] || testimonials[0]).company}
                   </p>
                 </cite>
               </motion.div>
@@ -613,7 +650,7 @@ export default function Home({ setCurrentPage }: HomeProps) {
               
               {/* Slide indicators - Square indicators for editorial style */}
               <div className="flex items-center gap-2">
-                {testimonials.map((_, idx) => (
+                {liveTestimonials.map((_, idx) => (
                   <button
                     key={idx}
                     onClick={() => setActiveTestimonial(idx)}
@@ -670,11 +707,11 @@ export default function Home({ setCurrentPage }: HomeProps) {
             </button>
 
             <a
-              href="tel:+919439158281"
+              href={`tel:${settings.primaryMobile}`}
               className="px-8 py-4 bg-transparent text-white text-xs uppercase tracking-widest font-bold hover:bg-white/10 transition-colors border border-white/20 rounded-none inline-flex items-center gap-2"
             >
               <PhoneCall className="w-4 h-4 text-[#D4AF37]" />
-              <span>Call +91 94391 58281</span>
+              <span>Call {settings.primaryMobile}</span>
             </a>
           </div>
 

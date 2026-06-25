@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X, Phone, FileText, ArrowRight } from 'lucide-react';
 import { Page } from '../types';
 import Logo from './Logo';
+import { useSettings } from '../context/SettingsContext';
 
 interface NavbarProps {
   currentPage: Page;
@@ -10,6 +11,7 @@ interface NavbarProps {
 }
 
 export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
+  const { settings } = useSettings();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -92,11 +94,11 @@ export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
             {/* CTA Button (Desktop) */}
             <div className="hidden md:flex items-center gap-4" id="desktop-nav-cta">
               <a
-                href="tel:+919439158281"
+                href={`tel:${settings.primaryMobile}`}
                 className="flex items-center gap-2 text-xs font-mono font-semibold text-[#800000] bg-[#f5f2ed] hover:bg-[#eadecc] py-2 px-3.5 rounded-none transition-colors duration-300 border border-[#80000015]"
               >
                 <Phone className="w-3.5 h-3.5" />
-                <span>+91 94391 58281</span>
+                <span>{settings.primaryMobile}</span>
               </a>
               <button
                 onClick={() => handleNavClick('contact')}
@@ -177,15 +179,15 @@ export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
               {/* Drawer Footer Details */}
               <div className="flex flex-col gap-4 border-t border-gold-200 pt-6">
                 <a
-                  href="tel:+919439158281"
+                  href={`tel:${settings.primaryMobile}`}
                   className="flex items-center gap-3 text-sm font-mono font-semibold text-maroon-900"
                 >
                   <Phone className="w-4 h-4 text-maroon-600" />
-                  <span>+91 94391 58281</span>
+                  <span>{settings.primaryMobile}</span>
                 </a>
                 <div className="text-xs text-gray-500 leading-relaxed font-sans">
-                  Balaji HR Solutions <br />
-                  Connecting Elite Talent, Enabling Professional Enterprise Growth.
+                  {settings.websiteName} <br />
+                  {settings.websiteTagline}
                 </div>
               </div>
             </motion.div>

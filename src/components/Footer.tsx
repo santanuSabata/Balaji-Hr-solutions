@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Linkedin, ArrowUp, Send, CheckCircle } from 'lucide-react';
+import { Mail, Phone, MapPin, Linkedin, ArrowUp, Send, CheckCircle, Facebook, Instagram, Youtube, Twitter } from 'lucide-react';
 import { Page } from '../types';
 import Logo from './Logo';
+import { useSettings } from '../context/SettingsContext';
 
 interface FooterProps {
   setCurrentPage: (page: Page) => void;
@@ -9,6 +10,7 @@ interface FooterProps {
 }
 
 export default function Footer({ setCurrentPage, onOpenNewsletter }: FooterProps) {
+  const { settings } = useSettings();
   const [email, setEmail] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
 
@@ -41,23 +43,73 @@ export default function Footer({ setCurrentPage, onOpenNewsletter }: FooterProps
           <div className="flex flex-col gap-5" id="footer-col-brand">
             <Logo light />
             <p className="text-sm text-gray-300 leading-relaxed font-sans">
-              Balaji HR Solutions is a premium global recruitment and human capital consulting firm. Inspired by traditional trust and modern analytics, we connect visionary brands with elite professional performers.
+              {settings.footerDesc}
             </p>
-            <div className="flex items-center gap-3 mt-2" id="footer-social-icons">
-              <a
-                href="#"
-                className="w-8 h-8 rounded-full bg-maroon-900 border border-gold-500/30 flex items-center justify-center text-gold-300 hover:text-white hover:bg-gold-500 transition-all duration-300 hover:-translate-y-1"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-4 h-4" />
-              </a>
-              <a
-                href="#"
-                className="w-8 h-8 rounded-full bg-maroon-900 border border-gold-500/30 flex items-center justify-center text-gold-300 hover:text-white hover:bg-gold-500 transition-all duration-300 hover:-translate-y-1"
-                aria-label="Email"
-              >
-                <Mail className="w-4 h-4" />
-              </a>
+            <div className="flex items-center gap-3 mt-2 flex-wrap" id="footer-social-icons">
+              {settings.linkedinUrl && (
+                <a
+                  href={settings.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-full bg-maroon-900 border border-gold-500/30 flex items-center justify-center text-gold-300 hover:text-white hover:bg-gold-500 transition-all duration-300 hover:-translate-y-1"
+                  aria-label="LinkedIn"
+                >
+                  <Linkedin className="w-4 h-4" />
+                </a>
+              )}
+              {settings.facebookUrl && (
+                <a
+                  href={settings.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-full bg-maroon-900 border border-gold-500/30 flex items-center justify-center text-gold-300 hover:text-white hover:bg-gold-500 transition-all duration-300 hover:-translate-y-1"
+                  aria-label="Facebook"
+                >
+                  <Facebook className="w-4 h-4" />
+                </a>
+              )}
+              {settings.instagramUrl && (
+                <a
+                  href={settings.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-full bg-maroon-900 border border-gold-500/30 flex items-center justify-center text-gold-300 hover:text-white hover:bg-gold-500 transition-all duration-300 hover:-translate-y-1"
+                  aria-label="Instagram"
+                >
+                  <Instagram className="w-4 h-4" />
+                </a>
+              )}
+              {settings.twitterUrl && (
+                <a
+                  href={settings.twitterUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-full bg-maroon-900 border border-gold-500/30 flex items-center justify-center text-gold-300 hover:text-white hover:bg-gold-500 transition-all duration-300 hover:-translate-y-1"
+                  aria-label="Twitter/X"
+                >
+                  <Twitter className="w-4 h-4" />
+                </a>
+              )}
+              {settings.youtubeUrl && (
+                <a
+                  href={settings.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-full bg-maroon-900 border border-gold-500/30 flex items-center justify-center text-gold-300 hover:text-white hover:bg-gold-500 transition-all duration-300 hover:-translate-y-1"
+                  aria-label="YouTube"
+                >
+                  <Youtube className="w-4 h-4" />
+                </a>
+              )}
+              {settings.contactEmail && (
+                <a
+                  href={`mailto:${settings.contactEmail}`}
+                  className="w-8 h-8 rounded-full bg-maroon-900 border border-gold-500/30 flex items-center justify-center text-gold-300 hover:text-white hover:bg-gold-500 transition-all duration-300 hover:-translate-y-1"
+                  aria-label="Email"
+                >
+                  <Mail className="w-4 h-4" />
+                </a>
+              )}
             </div>
           </div>
 
@@ -117,18 +169,34 @@ export default function Footer({ setCurrentPage, onOpenNewsletter }: FooterProps
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-gold-400 shrink-0 mt-0.5" />
                 <span className="leading-relaxed">
-                  Balaji Landmark, 3rd Floor, Corporate Enclave, Unit-4, Jayadev Vihar, Bhubaneswar, Odisha - 751013
+                  {settings.officeAddress}
                 </span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-5 h-5 text-gold-400 shrink-0" />
-                <span>+91 94391 58281</span>
+                <div className="flex flex-col">
+                  <a href={`tel:${settings.primaryMobile}`} className="hover:text-gold-300 transition-colors">
+                    {settings.primaryMobile}
+                  </a>
+                  {settings.secondaryMobile && (
+                    <a href={`tel:${settings.secondaryMobile}`} className="hover:text-gold-300 transition-colors mt-0.5">
+                      {settings.secondaryMobile}
+                    </a>
+                  )}
+                </div>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-5 h-5 text-gold-400 shrink-0" />
-                <a href="mailto:contact@balajihr.com" className="hover:text-gold-300 transition-colors">
-                  contact@balajihr.com
-                </a>
+                <div className="flex flex-col">
+                  <a href={`mailto:${settings.contactEmail}`} className="hover:text-gold-300 transition-colors">
+                    {settings.contactEmail}
+                  </a>
+                  {settings.alternateEmail && (
+                    <a href={`mailto:${settings.alternateEmail}`} className="hover:text-gold-300 transition-colors mt-0.5">
+                      {settings.alternateEmail}
+                    </a>
+                  )}
+                </div>
               </li>
             </ul>
           </div>
@@ -181,7 +249,7 @@ export default function Footer({ setCurrentPage, onOpenNewsletter }: FooterProps
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-maroon-900 flex flex-col sm:flex-row justify-between items-center gap-4" id="footer-bottom">
           <p className="text-xs text-gray-400 font-sans">
-            &copy; {currentYear} Balaji HR Solutions. All Rights Reserved. Designed for Human Capital Excellence.
+            {settings.copyrightText}
           </p>
           <div className="flex items-center gap-6 text-xs text-gray-400 font-sans">
             <a href="#" className="hover:text-gold-300 transition-colors">Privacy Policy</a>

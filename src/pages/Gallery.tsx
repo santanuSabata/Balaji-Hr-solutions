@@ -4,6 +4,7 @@ import { Maximize2, X, ChevronLeft, ChevronRight, SlidersHorizontal, Image as Im
 import { galleryItems } from '../data/hrData';
 import { Page } from '../types';
 import Helmet from '../components/Helmet';
+import { apiService } from '../services/api';
 
 interface GalleryProps {
   setCurrentPage: (page: Page) => void;
@@ -14,9 +15,22 @@ type CategoryFilter = 'all' | 'office' | 'team' | 'events' | 'consulting';
 export default function Gallery({ setCurrentPage }: GalleryProps) {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null); // Index within filteredItems
+  const [liveGallery, setLiveGallery] = useState<any[]>(galleryItems);
+
+  useEffect(() => {
+    // Sync with Live Gallery from Express DB
+    apiService.gallery.fetchAll().then(data => {
+      if (data && data.length > 0) {
+        const activeOnly = data.filter((g: any) => g.status === 'active' || g.status === undefined);
+        if (activeOnly.length > 0) {
+          setLiveGallery(activeOnly);
+        }
+      }
+    }).catch(() => {});
+  }, []);
 
   // Filter gallery items
-  const filteredItems = galleryItems.filter(
+  const filteredItems = liveGallery.filter(
     (item) => activeCategory === 'all' || item.category === activeCategory
   );
 

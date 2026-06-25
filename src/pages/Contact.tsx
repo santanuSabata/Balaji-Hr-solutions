@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Mail, Phone, MapPin, CheckCircle, Send, AlertCircle, Sparkles, Building, PhoneCall, Clock } from 'lucide-react';
 import { ContactFormData } from '../types';
 import Helmet from '../components/Helmet';
+import { useSettings } from '../context/SettingsContext';
 
 interface ContactProps {
   selectedRequirement?: string;
@@ -10,6 +11,7 @@ interface ContactProps {
 }
 
 export default function Contact({ selectedRequirement = '', setSelectedRequirement }: ContactProps) {
+  const { settings } = useSettings();
   // 1. Contact Form States
   const [formData, setFormData] = useState<ContactFormData>({
     fullName: '',
@@ -133,7 +135,7 @@ export default function Contact({ selectedRequirement = '', setSelectedRequireme
                   <div>
                     <h4 className="font-serif text-base font-bold text-[#800000] mb-1">Corporate Headquarters</h4>
                     <p className="text-gray-600 text-sm leading-relaxed">
-                      Balaji Landmark, 3rd Floor, Corporate Enclave, Unit-4, Jayadev Vihar, Bhubaneswar, Odisha - 751013
+                      {settings.officeAddress}
                     </p>
                   </div>
                 </div>
@@ -145,9 +147,16 @@ export default function Contact({ selectedRequirement = '', setSelectedRequireme
                   </div>
                   <div>
                     <h4 className="font-serif text-base font-bold text-[#800000] mb-1">Direct Consulting Lines</h4>
-                    <a href="tel:+919439158281" className="text-[#800000] hover:text-[#500000] text-sm font-semibold transition-colors">
-                      +91 94391 58281
-                    </a>
+                    <div className="flex flex-col">
+                      <a href={`tel:${settings.primaryMobile}`} className="text-[#800000] hover:text-[#500000] text-sm font-semibold transition-colors">
+                        {settings.primaryMobile}
+                      </a>
+                      {settings.secondaryMobile && (
+                        <a href={`tel:${settings.secondaryMobile}`} className="text-[#800000] hover:text-[#500000] text-sm font-semibold transition-colors mt-1">
+                          {settings.secondaryMobile}
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -158,9 +167,16 @@ export default function Contact({ selectedRequirement = '', setSelectedRequireme
                   </div>
                   <div>
                     <h4 className="font-serif text-base font-bold text-[#800000] mb-1">Corporate Sourcing Email</h4>
-                    <a href="mailto:contact@balajihr.com" className="text-[#800000] hover:text-[#500000] text-sm font-semibold transition-colors">
-                      contact@balajihr.com
-                    </a>
+                    <div className="flex flex-col">
+                      <a href={`mailto:${settings.contactEmail}`} className="text-[#800000] hover:text-[#500000] text-sm font-semibold transition-colors">
+                        {settings.contactEmail}
+                      </a>
+                      {settings.alternateEmail && (
+                        <a href={`mailto:${settings.alternateEmail}`} className="text-[#800000] hover:text-[#500000] text-sm font-semibold transition-colors mt-1">
+                          {settings.alternateEmail}
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -219,8 +235,8 @@ export default function Contact({ selectedRequirement = '', setSelectedRequireme
  
                   {/* Absolute map overlay card */}
                   <div className="absolute bottom-3 left-3 bg-[#fdfcfb]/95 backdrop-blur-sm p-3 rounded-none shadow-sm border border-[#80000015] max-w-[200px]" id="map-address-overlay">
-                    <h5 className="text-[11px] font-bold text-[#800000] font-serif mb-0.5">Balaji Landmark HQ</h5>
-                    <p className="text-[9px] text-gray-500 leading-tight">Opposite Corporate Park, Jayadev Vihar, Bhubaneswar.</p>
+                    <h5 className="text-[11px] font-bold text-[#800000] font-serif mb-0.5">{settings.websiteName} HQ</h5>
+                    <p className="text-[9px] text-gray-500 leading-tight">{settings.officeAddress}</p>
                   </div>
                   
                   {/* Floating zoom indicator */}

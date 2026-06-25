@@ -4,12 +4,43 @@ import { Eye, Shield, Target, Award, Sparkles, CheckCircle2, Mail, Linkedin, Arr
 import { teamMembers } from '../data/hrData';
 import { Page } from '../types';
 import Helmet from '../components/Helmet';
+import { apiService } from '../services/api';
 
 interface AboutProps {
   setCurrentPage: (page: Page) => void;
 }
 
 export default function About({ setCurrentPage }: AboutProps) {
+  const [cmsAbout, setCmsAbout] = useState({
+    companyDescription: "Balaji HR Solutions was founded with a singular, high-integrity purpose: to replace the chaotic keyword-matching of traditional recruitment with a precise, culture-focused, and relationship-driven headhunting strategy.\n\nWhat began as a localized staffing division in Odisha has expanded into a premier national HR solutions group. Today, we partner with industry-disrupting technology groups, high-security financial entities, heavy industrial plants, and advanced healthcare providers across India. Our growth is anchored in a persistent commitment to human connection.",
+    mission: "To empower premium businesses with elite human capital that accelerates operational capability, while sculpting rewarding, high-trajectory careers for ambitious candidates.",
+    vision: "To be India’s most trusted premium human resource consulting firm, redefining professional recruitment with ethical transparency, modern technology, and sustainable connections."
+  });
+  const [liveTeam, setLiveTeam] = useState<any[]>(teamMembers);
+
+  useEffect(() => {
+    // Fetch CMS
+    apiService.cms.fetchCmsData().then(data => {
+      if (data && data.about) {
+        setCmsAbout({
+          companyDescription: data.about.companyDescription || cmsAbout.companyDescription,
+          mission: data.about.mission || cmsAbout.mission,
+          vision: data.about.vision || cmsAbout.vision
+        });
+      }
+    }).catch(() => {});
+
+    // Fetch live team members roster
+    apiService.team.fetchAll().then(data => {
+      if (data && data.length > 0) {
+        const activeOnly = data.filter((m: any) => m.status === 'active' || m.status === undefined);
+        if (activeOnly.length > 0) {
+          setLiveTeam(activeOnly);
+        }
+      }
+    }).catch(() => {});
+  }, []);
+
   // Stats auto-fill effect
   const [successRate, setSuccessRate] = useState(0);
   const [experienceYrs, setExperienceYrs] = useState(0);
@@ -64,13 +95,11 @@ export default function About({ setCurrentPage }: AboutProps) {
                 <div className="h-[1px] w-12 bg-[#800000] mt-2" />
               </div>
 
-              <p className="text-gray-600 text-sm leading-relaxed">
-                Balaji HR Solutions was founded with a singular, high-integrity purpose: to replace the chaotic keyword-matching of traditional recruitment with a precise, culture-focused, and relationship-driven headhunting strategy.
-              </p>
-
-              <p className="text-gray-600 text-sm leading-relaxed">
-                What began as a localized staffing division in Odisha has expanded into a premier national HR solutions group. Today, we partner with industry-disrupting technology groups, high-security financial entities, heavy industrial plants, and advanced healthcare providers across India. Our growth is anchored in a persistent commitment to human connection.
-              </p>
+              {cmsAbout.companyDescription.split('\n\n').map((para, pIdx) => (
+                <p key={pIdx} className="text-gray-600 text-sm leading-relaxed">
+                  {para}
+                </p>
+              ))}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4" id="story-highlights">
                 <div className="flex items-start gap-2.5 text-sm text-gray-700">
@@ -127,7 +156,7 @@ export default function About({ setCurrentPage }: AboutProps) {
               </div>
               <h3 className="font-serif text-xl font-bold text-[#800000] mb-3">Our Mission</h3>
               <p className="text-gray-600 text-sm leading-relaxed">
-                To empower premium businesses with elite human capital that accelerates operational capability, while sculpting rewarding, high-trajectory careers for ambitious candidates.
+                {cmsAbout.mission}
               </p>
             </div>
 
@@ -138,7 +167,7 @@ export default function About({ setCurrentPage }: AboutProps) {
               </div>
               <h3 className="font-serif text-xl font-bold text-[#800000] mb-3">Our Vision</h3>
               <p className="text-gray-600 text-sm leading-relaxed">
-                To be India’s most trusted premium human resource consulting firm, redefining professional recruitment with ethical transparency, modern technology, and sustainable connections.
+                {cmsAbout.vision}
               </p>
             </div>
 
@@ -188,7 +217,7 @@ export default function About({ setCurrentPage }: AboutProps) {
 
           {/* Leaders Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="leaders-grid">
-            {teamMembers.map((member) => (
+            {liveTeam.map((member) => (
               <div
                 key={member.id}
                 className="group bg-[#fdfcfb] rounded-none border border-[#80000015] overflow-hidden hover:border-[#800000] transition-colors flex flex-col"
